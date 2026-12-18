@@ -351,7 +351,7 @@ $('copiar').onclick=async () => {
 $('nova').onclick=()=>{ horario=null; comprovante=null; montarCalendario(); atualizarOpcoes(); passo(1); carregar(); };
 $('imprimir').onclick=()=>{
   if(!comprovante) return;
-  $('impressao').replaceChildren(node('h1','Jardim Zoobotânico de Tauá · Comprovante'),recibo(comprovante));
+  $('impressao').replaceChildren(node('h1','Jardim Zoobotânico da Caatinga · Comprovante'),recibo(comprovante));
   window.print();
 };
 
@@ -364,7 +364,7 @@ const permitido=new Set(['state','group','removegroup','slot','block','unblock',
 function atualizarArea() {
   const equipe=local&&location.hash==='#equipe';
   $('area-publica').hidden=equipe; quadro.hidden=!equipe;
-  document.title=equipe?'Área da equipe · Agenda Visitas':'Agendar visita · Jardim Zoobotânico de Tauá';
+  document.title=equipe?'Área da equipe · Agenda Visitas':'Agendar visita · Jardim Zoobotânico da Caatinga';
   if(equipe&&!quadro.getAttribute('src')) quadro.src='profissional.html?integrado=1';
   if(!equipe) {
     if(quadro.getAttribute('src')) quadro.removeAttribute('src');

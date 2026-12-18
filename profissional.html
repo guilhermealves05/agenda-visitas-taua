@@ -11,47 +11,62 @@
 <body>
   <section id="login" class="login" hidden>
     <div class="login-art">
-      <div class="brand"><span class="brand-mark" data-icon="brand"></span><span>Agenda Visitas<small>JARDIM ZOOBOTÂNICO · TAUÁ</small></span></div>
-      <div class="login-message"><h1>Agenda da equipe</h1><p>Organize as visitas, acompanhe as reservas e ajuste os horários do Jardim Zoobotânico de Tauá.</p></div>
-      <svg class="land" viewBox="0 0 640 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <div class="brand"><span class="rosa"><svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor" stroke="none"><path d="M43 16C13 5 1 47 30 61C22 42 29 24 43 16ZM57 16C91 10 98 70 53 64C81 55 76 27 57 16ZM10 49Q20 70 41 71C21 82 6 70 10 49ZM39 80C55 66 70 82 90 52C92 70 80 82 66 76Q56 98 36 83Z"/><path d="M55 68C23 72 21 22 50 20C69 19 77 46 58 53C65 34 41 29 40 45C40 56 46 64 55 68Z"/><circle cx="50" cy="46" r="5.6"/></svg></span><span class="nome-jardim">Jardim<br>Zoobotânico<br><i>da</i> Caatinga</span></div>
+      <div class="login-message"><h1>Agenda de<br><em>visitas</em></h1><p>Organize as visitas, acompanhe as reservas e ajuste os horários do Jardim Zoobotânico da Caatinga.</p></div>
+      <svg class="land" viewBox="0 0 670 460" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-<linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#ffdf98"/><stop offset="1" stop-color="#f08951"/></linearGradient>
-<linearGradient id="bill" x2=".4" y2="1"><stop stop-color="#ffd460"/><stop offset=".56" stop-color="#ff9128"/><stop offset="1" stop-color="#ea4b21"/></linearGradient>
-<linearGradient id="wing" x2=".8" y2=".5"><stop stop-color="#26746c"/><stop offset="1" stop-color="#062e34"/></linearGradient>
-<g id="sprig"><path d="M0 0Q-28-94 0-170" fill="none" stroke="currentColor" stroke-width="3"/>
-<path fill="currentColor" d="M-9-36Q-67-48-65-97Q-18-76-9-36M-14-79Q-60-107-47-150Q-12-113-14-79M-9-128Q-31-177 13-213Q21-162-9-128M-14-89Q-1-139 43-146Q27-96-14-89M-11-47Q1-89 58-98Q31-49-11-47M0-7Q25-53 69-46Q32-5 0-7"/></g>
-<clipPath id="round"><circle cx="342" cy="245" r="226"/></clipPath></defs>
-<g class="horizon" clip-path="url(#round)">
-<circle cx="342" cy="245" r="226" fill="url(#sky)"/><circle cx="255" cy="135" r="66" fill="#fff2ba"/>
-<path fill="#fff1c0" d="M86 146h161q-11-10-40-9q-13-30-47-18q-31-15-74 27M440 98h116q-53-35-75-11q-18-4-41 11"/>
-<path fill="#d67948" d="M80 236l107-47 59 17 118-55 126 40 100-64v300H80"/>
-<path fill="#7a925f" d="M58 242q100-78 218-5l127-38 214 46v178H58"/>
-<path fill="#397c63" d="M45 280q91-67 212-29t360-35v220H45"/>
-<path fill="#175649" d="M55 314q206-89 307-22t210-57v187H55"/>
-<g stroke="#804833" stroke-width="2" fill="none" stroke-linecap="round"><path d="M157 122q8-1 12 6q4-9 12-9m-6-15q8 0 11 5q3-8 12-9m-6 39q6 0 9 5q2-6 10-7"/></g></g>
-<g color="#59925b"><use href="#sprig" transform="translate(539 340) rotate(33) scale(1.35)"/><use href="#sprig" transform="translate(152 380) rotate(-18) scale(0.93)"/></g>
-<g color="#216653"><use href="#sprig" transform="translate(587 405) rotate(-14) scale(1.2)"/><use href="#sprig" transform="translate(116 409) rotate(-38) scale(1)"/></g>
-<path d="M75 390Q238 343 380 313T633 248L647 266Q472 314 400 339L144 412Z" fill="#703922"/>
-<path d="M96 388Q226 344 381 318T640 254" fill="none" stroke="#bd6937" stroke-width="6"/>
+<clipPath id="paisagem"><path d="M0 460C117 416 43 285 145 238C222 201 188 57 313 62C436 68 405-12 584 25L690 0V475Z"/></clipPath>
+<linearGradient id="ceu" x2="0" y2="1"><stop stop-color="#8adcd7"/><stop offset=".8" stop-color="#fff2b9"/></linearGradient>
+<linearGradient id="sol" x2="0" y2="1"><stop stop-color="#fff7ac"/><stop offset="1" stop-color="#ffb341"/></linearGradient>
+<pattern id="print" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff6b6" opacity=".22"/></pattern>
+<g id="cacto" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<path d="M0 0V-253M0-98Q-61-98-61-140V-191M0-139Q54-139 54-176V-214" stroke="#064936" stroke-width="34"/>
+<path d="M-5 0V-253M-15-98Q-67-98-67-140V-191M13-140Q49-140 49-172V-215" stroke="#138663" stroke-width="14"/>
+<path d="M-9 0V-253M-19-92Q-71-94-71-139V-190M15-132Q45-132 45-171V-214" stroke="#c7dc5a" stroke-width="3.5"/>
+<path d="M7 0V-244M-15-109Q-52-109-52-145V-188M16-148Q63-148 63-176V-207" stroke="#50b36a" stroke-width="2.8"/>
+<path d="M-22-246l7 6m-7 24 8 3m-8 23 7 5m-6 55 6 4m35-119-5 7m6 26-6 8m6 18-6 8m6 81-6 7m-97-86 6 6m-6 21 9 6m150-60-8 7m9 17-7 5" stroke="#003e2b" stroke-width="2"/></g>
+<g id="flor"><path d="M0 0Q-30-9-27-26L-10-19Q-15-30 0-42Q14-29 10-16L27-27Q30-8 0 0" fill="#dd283a"/><path d="M0 0Q-16-12-13-23L0-14L12-26Q14-11 0 0" fill="#ff7651"/><path d="M0-1L-4-16 5-12Z" fill="#ffdf70"/></g>
+<g id="folha"><path d="M0 0Q-45-54 0-118Q41-60 0 0" fill="currentColor"/><path d="M0 0L-2-96 4-7" fill="#eff79a" opacity=".54"/></g>
+<g id="serra"><path d="M0 0l7-2 9-9 14 2 11-9 8 2 16-2 9 6 9-1 11 7L111 0Z" fill="currentColor"/></g>
+</defs>
+<g clip-path="url(#paisagem)">
+<path fill="url(#ceu)" d="M0 0H680V470H0Z"/>
+<g class="horizon">
+<circle cx="339" cy="196" r="98" fill="url(#sol)"/>
+<path fill="#ffffe4" d="M208 155q18-10 41-7q19-23 49-2l51 9M414 117q20-5 40-5q14-19 38-6q29-5 47 11M146 200q57-21 106 0"/>
+<g fill="none" stroke-width="3.2" stroke="#164938" stroke-linecap="round"><path d="M290 119q10-2 17 7q2-12 14-16m-45 24q9 0 14 7q2-9 11-12m120 46q10-2 14 6q4-10 13-11"/></g></g>
+<path fill="#e79549" d="M60 256L199 200L258 218L315 190L351 191L391 167L416 173L463 151L677 222V470H0Z"/>
+<path fill="#be6236" d="M84 253L231 240L319 213L351 191L324 220L405 186L465 151L449 179L573 225L674 179V462H0Z"/>
+<path fill="#edb34c" d="M31 251Q130 199 305 251T679 220V465H0Z"/>
+<path fill="#839843" d="M0 307Q116 237 281 268T680 223V465H0Z"/>
+<path fill="#347c4c" d="M8 353Q125 248 298 298T670 251V466H0Z"/>
+<path fill="#ffd281" d="M310 270C568 274 150 327 434 340L326 372C179 304 506 280 310 270"/>
+<path fill="url(#print)" d="M0 270H690V475H0Z"/>
+<path fill="#065644" d="M-10 430Q204 282 337 336T710 265V483H0Z"/>
+<use href="#cacto" transform="translate(232 333) scale(.29)"/>
+<use href="#cacto" transform="translate(501 303) scale(.34)"/>
+</g>
+<g class="mandacaru"><use href="#cacto" transform="translate(594 401) scale(1.23)"/><use href="#flor" transform="translate(595 73) rotate(12)"/><use href="#flor" transform="translate(520 150) rotate(-28) scale(.72)"/><use href="#flor" transform="translate(661 121) scale(.64)"/></g>
+<g fill="#543d24"><path d="M66 453Q325 357 439 305L642 226L626 246L457 320L670 295L668 309L398 349L135 460Z"/><path fill="#ae662e" d="M61 452L489 284L407 323Z"/></g>
 <g class="bird">
-<path d="M449 266L586 407 474 394 382 283" fill="#08282d"/>
-<path d="M398 298l-12 21m34-24 1 19m-49 13q8-14 26-6m9-1q7-14 25-7" stroke="#e5a651" stroke-width="8" stroke-linecap="round" fill="none"/>
-<path d="M340 93Q389 48 428 105Q449 140 446 171Q479 234 510 326L441 296Q388 325 348 278Q310 234 329 180Z" fill="#092c31"/>
-<path d="M330 109Q397 74 403 137Q400 160 372 185Q353 211 368 258Q341 256 326 217Q316 184 330 109" fill="#fff6da"/>
-<path d="M409 179Q452 181 466 240L493 308Q407 281 390 234Q382 193 409 179" fill="url(#wing)"/>
-<path d="M398 217q9 39 69 70m-58-79q22 45 57 65m-37-61 28 42" fill="none" stroke="#429184" stroke-width="3" opacity=".56"/>
-<circle cx="376" cy="128" r="19" fill="#efa631"/><circle cx="376" cy="128" r="13" fill="#50a2a7"/><circle cx="376" cy="128" r="9" fill="#051d23"/><circle cx="373" cy="125" r="3" fill="white"/>
-<path fill="url(#bill)" d="M350 92Q328 131 336 176Q268 175 209 158Q181 152 156 182Q153 103 254 89Q301 81 350 92"/>
-<path fill="#152e2c" d="M156 182Q154 128 194 111Q219 151 199 157Q178 157 156 182"/>
-<path d="M197 153Q268 142 333 153" fill="none" stroke="#933e1b" stroke-width="3"/>
-<path d="M213 110Q257 91 326 99" stroke="#ffe793" stroke-linecap="round" stroke-width="5" fill="none"/></g>
-<g class="canopy" color="#093f35"><use href="#sprig" transform="translate(256 443) rotate(-33) scale(0.95)"/><use href="#sprig" transform="translate(518 448) rotate(39) scale(1.1)"/><use href="#sprig" transform="translate(58 448) rotate(24) scale(0.64)"/></g>
-<g color="#96bb59"><use href="#sprig" transform="translate(55 437) rotate(57) scale(0.8)"/><use href="#sprig" transform="translate(620 448) rotate(-35) scale(0.78)"/></g></svg>
+<path d="M340 268l-173 119 22 8 203-104" fill="#103039"/><path d="M319 306l-130 89 145-77" fill="#77989b"/>
+<path d="M366 311l21 22m-26 8 27-10 14 4m-4-43 25 27-21 9" fill="none" stroke="#57382a" stroke-width="5" stroke-linecap="round"/>
+<path fill="#fffdf0" d="M383 173C339 183 315 232 280 293L340 308Q398 340 433 280Q452 245 439 210Z"/>
+<path fill="#c4d7d1" d="M338 305Q393 324 440 259Q415 348 338 305"/>
+<path fill="#202f38" d="M377 175Q326 181 306 239L242 329Q366 301 384 237L411 205Z"/>
+<path fill="#536c73" d="M378 203Q328 181 291 281L358 247L327 282Q399 247 378 203"/>
+<path d="M365 221l-64 61 47-26-63 49m35-58 27-29" fill="none" stroke="#9cafaa" stroke-width="4" stroke-linecap="round"/>
+<path fill="#d71f32" d="M357 191Q365 123 416 134Q455 142 457 185Q450 205 435 217L428 246Q420 225 396 216Q370 211 357 191"/>
+<path fill="#fa4834" d="M361 175Q404 124 451 163Q426 122 391 137Q370 143 361 175"/>
+<path d="M410 195Q438 180 457 182L435 216L428 240Z" fill="#9c1025"/>
+<circle cx="424" cy="169" r="11" fill="#700f1f"/><circle cx="425" cy="169" r="7.5" fill="#0d2626"/><circle cx="427" cy="166" r="2.5" fill="white"/>
+<path d="M448 162L485 183 450 188 443 176Z" fill="#f3d4a7"/><path d="M443 176L485 183 450 189Z" fill="#9e7959"/></g>
+<g class="canopy"><path d="M0 463Q100 376 185 409T425 386T680 358V480H0Z" fill="#034331"/><use href="#folha" color="#95c94f" transform="translate(79 459) rotate(32) scale(0.98)"/><use href="#folha" color="#006643" transform="translate(165 459) rotate(68) scale(0.60)"/><use href="#folha" color="#07855c" transform="translate(67 459) rotate(60) scale(0.69)"/><use href="#folha" color="#006643" transform="translate(115 459) rotate(38) scale(0.59)"/><use href="#folha" color="#006643" transform="translate(130 459) rotate(39) scale(0.58)"/><use href="#folha" color="#07855c" transform="translate(75 459) rotate(-12) scale(0.97)"/><use href="#folha" color="#07855c" transform="translate(67 459) rotate(32) scale(0.57)"/><use href="#folha" color="#50a544" transform="translate(65 459) rotate(-35) scale(0.74)"/><use href="#folha" color="#50a544" transform="translate(129 459) rotate(-39) scale(0.93)"/><use href="#folha" color="#07855c" transform="translate(583 469) rotate(-23) scale(0.61)"/><use href="#folha" color="#07855c" transform="translate(560 469) rotate(-21) scale(0.79)"/><use href="#folha" color="#07855c" transform="translate(570 469) rotate(-53) scale(0.92)"/><use href="#folha" color="#07855c" transform="translate(505 469) rotate(58) scale(1.00)"/><use href="#folha" color="#024332" transform="translate(578 469) rotate(11) scale(0.86)"/><use href="#folha" color="#024332" transform="translate(525 469) rotate(7) scale(0.71)"/><use href="#folha" color="#50a544" transform="translate(568 469) rotate(-7) scale(0.60)"/><use href="#folha" color="#95c94f" transform="translate(546 469) rotate(57) scale(1.14)"/><use href="#folha" color="#024332" transform="translate(515 469) rotate(-51) scale(0.62)"/><use href="#folha" color="#024332" transform="translate(500 469) rotate(18) scale(0.64)"/><use href="#folha" color="#024332" transform="translate(532 469) rotate(-59) scale(1.19)"/><use href="#folha" color="#006643" transform="translate(576 469) rotate(11) scale(0.77)"/><use href="#folha" color="#95c94f" transform="translate(675 464) rotate(58) scale(0.93)"/><use href="#folha" color="#024332" transform="translate(607 464) rotate(-46) scale(1.18)"/><use href="#folha" color="#024332" transform="translate(688 464) rotate(-53) scale(0.58)"/><use href="#folha" color="#95c94f" transform="translate(681 464) rotate(45) scale(0.73)"/><use href="#folha" color="#024332" transform="translate(712 464) rotate(19) scale(0.56)"/><use href="#folha" color="#024332" transform="translate(644 464) rotate(-26) scale(0.96)"/><use href="#folha" color="#024332" transform="translate(606 464) rotate(-14) scale(1.06)"/><use href="#folha" color="#50a544" transform="translate(693 464) rotate(-6) scale(0.81)"/><use href="#folha" color="#024332" transform="translate(609 464) rotate(-27) scale(0.85)"/><use href="#folha" color="#07855c" transform="translate(267 485) rotate(-34) scale(1.10)"/><use href="#folha" color="#07855c" transform="translate(267 485) rotate(37) scale(1.21)"/><use href="#folha" color="#024332" transform="translate(261 485) rotate(-31) scale(0.60)"/><use href="#folha" color="#50a544" transform="translate(261 485) rotate(-10) scale(0.55)"/><use href="#folha" color="#07855c" transform="translate(255 485) rotate(-2) scale(0.73)"/><use href="#folha" color="#50a544" transform="translate(285 485) rotate(67) scale(0.79)"/><use href="#folha" color="#07855c" transform="translate(272 485) rotate(-37) scale(1.01)"/><use href="#flor" transform="translate(146 382) rotate(19) scale(.86)"/><use href="#flor" transform="translate(497 421) rotate(-18) scale(.75)"/></g></svg>
     </div>
     <div class="login-entry">
       <div class="login-inner">
-        <h2>Acesso do funcionário</h2>
-        <p class="muted">Entre para consultar e gerenciar as visitas.</p><p id="modo" class="demo-caption"></p>
+        <h2>Acesso da equipe</h2>
+        <p class="muted">Informe seu usuário e senha para acessar a agenda.</p><p id="modo" class="demo-caption"></p>
         <form id="login-form" class="form-stack">
           <label>Usuário<input name="username" maxlength="80" autocomplete="username" required></label>
           <label>Senha<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
@@ -64,7 +79,7 @@
   </section>
   <div id="app" class="app" hidden>
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark" data-icon="brand"></span><span>Agenda Visitas<small>JARDIM ZOOBOTÂNICO · TAUÁ</small></span></div>
+      <div class="brand"><span class="rosa"><svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor" stroke="none"><path d="M43 16C13 5 1 47 30 61C22 42 29 24 43 16ZM57 16C91 10 98 70 53 64C81 55 76 27 57 16ZM10 49Q20 70 41 71C21 82 6 70 10 49ZM39 80C55 66 70 82 90 52C92 70 80 82 66 76Q56 98 36 83Z"/><path d="M55 68C23 72 21 22 50 20C69 19 77 46 58 53C65 34 41 29 40 45C40 56 46 64 55 68Z"/><circle cx="50" cy="46" r="5.6"/></svg></span><span class="nome-jardim">Jardim<br>Zoobotânico<br><i>da</i> Caatinga</span></div>
       <nav aria-label="Menu principal" id="nav">
         <button data-view="agenda"><span data-icon="calendar"></span>Agenda</button>
         <button data-view="visits"><span data-icon="list"></span>Visitas</button>

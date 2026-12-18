@@ -180,7 +180,6 @@ const AgendaLocal = (() => {
 
 
 const icons = {
-  brand: '<circle cx="6" cy="6" r="2.7" fill="#b9503a" stroke="none"/><rect x="10" y="3.3" width="5.4" height="5.4" rx="1.2" fill="#46805b" stroke="none"/><rect x="3.3" y="10" width="5.4" height="5.4" rx="1.2" fill="#46805b" stroke="none"/><path d="M10 20.3c.2-6.3 3.9-9.8 10.3-9.9-.4 6.9-4 9.9-10.3 9.9Z" fill="#216047" stroke="none"/><path d="M8.5 21.5c2.5-3.6 4.6-5.4 7.7-7.4" stroke="#8db69a" stroke-width="1.2"/>',
   external: '<path d="M10 6H5v13h13v-5M13 4h7v7m0-7-9 9"/>',
 
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/>',

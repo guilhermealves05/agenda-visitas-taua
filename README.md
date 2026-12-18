@@ -1,4 +1,4 @@
-# Agenda Visitas — Jardim Zoobotânico de Tauá
+# Agenda Visitas — Jardim Zoobotânico da Caatinga · Tauá
 
 Guilherme Alves dos Santos e Paulo Cosmo da Silva Clarentino  
 Análise e Projeto de Sistemas · IFCE Campus Tauá
@@ -6,6 +6,8 @@ Análise e Projeto de Sistemas · IFCE Campus Tauá
 [Abrir a agenda](https://agenda-visitas-taua-ifce.ga557956.chatgpt.site)
 
 O projeto surgiu a partir do controle de visitas em uma planilha. A ideia é permitir que o visitante consulte a disponibilidade e que a equipe acompanhe as reservas em um só lugar.
+
+A identidade visual é uma adaptação acadêmica inspirada no [perfil do Jardim](https://www.instagram.com/jardimzoobotanico.taua/).
 
 ## Como usar
 
