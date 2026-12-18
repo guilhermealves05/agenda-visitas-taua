@@ -257,12 +257,28 @@ function agendaLocal(acao, data) {
     parent.postMessage({tipo:'agenda:pedido',id,acao,data}, '*');
   });
 }
-async function request(path, data) {
-  if (path === 'config') return {demo:true};
-  if (path === 'login') {
-    if (data.username.trim().toLowerCase() !== 'funcionario' || data.password !== 'Visitas123!')
-      throw Object.assign(new Error('Usuário ou senha incorretos.'),{status:401});
+const online=!!document.querySelector('meta[name=agenda-online]');
+const chaveLocal='agenda-equipe-local';
+function orientar(){
+  $('#modo').textContent=online?'':localStorage.getItem(chaveLocal)?'Agenda local deste navegador.':'Primeiro acesso local: defina seu usuário e uma senha com pelo menos 8 caracteres.';
+}
+async function request(path,data={}) {
+  if(online){
+    const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const body=await res.json();
+    if(!res.ok) throw Object.assign(new Error(body.erro),{status:res.status});
+    autenticado=path!=='logout';
+    return body;
+  }
+  if(path==='login'){
+    if(!data.username.trim()||data.password.length<8)throw Error('Informe o usuário e uma senha de pelo menos 8 caracteres.');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([data.username.trim(),data.password])));
+    const valor=Array.from(new Uint8Array(digest)).join('.');
+    const anterior=localStorage.getItem(chaveLocal);
+    if(anterior&&valor!==anterior)throw Error('Usuário ou senha incorretos.');
+    if(!anterior)localStorage.setItem(chaveLocal,valor);
     autenticado=true;
+    orientar();
     return;
   }
   if (!autenticado) throw Object.assign(new Error('Entre para acessar a agenda.'),{status:401});
@@ -863,13 +879,6 @@ $('#login-form').addEventListener('submit', async event => {
   }
 });
 
-$('#demo-enter').addEventListener('click', () => {
-  const form = $('#login-form');
-  form.elements.username.value = 'funcionario';
-  form.elements.password.value = 'Visitas123!';
-  form.requestSubmit();
-});
-
 $('#logout').addEventListener('click', async () => {
   try {
     await request('logout', {});
@@ -888,7 +897,11 @@ document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon
 window.addEventListener('storage', event => {
   if (event.key === AgendaLocal.chave && autenticado && !$('#dialog').open) update().catch(error => notify(error.message,true));
 });
-request('config').then(result => { $('#demo-enter').hidden = !result.demo; }).catch(() => {});
+orientar();
+window.addEventListener('focus',()=>{
+  if(online&&autenticado&&!$('#dialog').open&&!document.querySelector('#content input:focus'))
+    update().catch(err=>err.status===401?showLogin():notify(err.message,true));
+});
 update().catch(err => {
   showLogin(err.status === 401 ? '' : err.message);
 });

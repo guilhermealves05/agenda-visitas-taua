@@ -179,7 +179,41 @@ const ptDia=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',weekday:'long',day:'
 const ptMes=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',month:'long',year:'numeric'});
 const ptData=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',dateStyle:'short'});
 const faixa=h=>h.start+' – '+h.end;
-const consulta=dia=>AgendaLocal.executar('disponiveis',{day:dia});
+const online=!!document.querySelector('meta[name=agenda-online]');
+const disponibilidade=new Map();
+const consulta=dia=>online ? disponibilidade.get(dia)||[] : AgendaLocal.executar('disponiveis',{day:dia});
+async function enviar(acao,dados) {
+  const resposta=await fetch('/api/'+acao,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
+  const resultado=await resposta.json();
+  if(!resposta.ok) throw Error(resultado.erro||'Não foi possível consultar a agenda.');
+  return resultado;
+}
+let versao=0;
+async function carregar(primeiro=false){
+  if(!online)return;
+  const id=++versao;
+  const aviso=$('aviso');
+  if(!disponibilidade.has(dia)){
+    aviso.hidden=false;aviso.textContent='Consultando horários…';
+    $('continuar').disabled=true;
+  }
+  try{
+    const datas=await enviar('mes',{mes});
+    if(id!==versao)return;
+    for(const [data,livres] of Object.entries(datas))disponibilidade.set(data,livres);
+    if(primeiro){
+      dia=Object.keys(datas).find(d=>datas[d].length)||dia;
+      mes=dia.slice(0,7)+'-01';
+    }
+    aviso.hidden=true;
+    if(etapa===1){montarCalendario();atualizarOpcoes();}
+  }catch{
+    if(id!==versao)return;
+    aviso.hidden=false;aviso.textContent='Não foi possível atualizar os horários. ';
+    aviso.append(botao('Tentar novamente','secondary',()=>carregar()));
+    $('continuar').disabled=true;
+  }
+}
 let dia=AgendaLocal.agora().today, mes, horario=null, comprovante=null, etapa=1;
 function node(tag,texto,classe) {
   const el=document.createElement(tag);
@@ -245,7 +279,7 @@ function montarCalendario() {
 function trocaMes(n) {
   const novo=mudarMes(mes,n), hoje=AgendaLocal.agora().today;
   if(novo<hoje.slice(0,7)+'-01') return;
-  mes=novo; dia=mes<hoje?hoje:mes; horario=null; montarCalendario(); atualizarOpcoes();
+  mes=novo; dia=mes<hoje?hoje:mes; horario=null; montarCalendario(); atualizarOpcoes(); carregar();
 }
 function passo(n) {
   etapa=n;
@@ -255,7 +289,8 @@ function passo(n) {
     if(i===n) e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
     e.classList.toggle('feito',i<n);e.firstElementChild.textContent=i<n?'✓':String(i);
   });
-  $(['passo-titulo','dados-titulo','confirma-titulo'][n-1]).focus();
+  $(['passo-titulo','dados-titulo','confirma-titulo'][n-1]).focus({preventScroll:true});
+  $('agenda').scrollIntoView({block:'start'});
 }
 function erro(texto='') { $('erro').textContent=texto; $('erro').hidden=!texto; }
 function recibo(v) {
@@ -275,7 +310,7 @@ $('continuar').onclick=()=>{
   $('reserva').elements.expected.max=horario.capacity;
   erro(); passo(2);
 };
-$('voltar').onclick=()=>{ montarCalendario(); atualizarOpcoes(); passo(1); };
+$('voltar').onclick=()=>{ montarCalendario(); atualizarOpcoes(); passo(1); carregar(); };
 function ajustarFormulario() {
   const f=$('reserva').elements, tipo=f.visit_type.value, individual=tipo==='individual';
   $('rotulo-nome').hidden=f.name.disabled=individual;
@@ -287,15 +322,21 @@ function ajustarFormulario() {
 }
 $('reserva').elements.visit_type.onchange=()=>{erro();ajustarFormulario();};
 ajustarFormulario();
-$('reserva').onsubmit=e=>{
+$('reserva').onsubmit=async e=>{
   e.preventDefault(); erro();
   if(!horario) { erro('Selecione um horário para continuar.'); return; }
-  const dados=Object.fromEntries(new FormData(e.currentTarget));
+  const form=e.currentTarget;
+  const confirmar=form.querySelector('[type=submit]');
+  if(confirmar.disabled)return;
+  confirmar.disabled=true;
+  const dados=Object.fromEntries(new FormData(form));
   try {
-    comprovante=AgendaLocal.executar('reservar',{...dados,day:dia,slot_id:horario.id,expected:Number(dados.expected)});
+    const pedido={...dados,day:dia,slot_id:horario.id,expected:Number(dados.expected)};
+    comprovante=online?await enviar('reservar',pedido):AgendaLocal.executar('reservar',pedido);
+    if(online)disponibilidade.set(dia,consulta(dia).filter(h=>h.id!==horario.id));
     $('comprovante').replaceChildren(recibo(comprovante));
-    e.currentTarget.reset(); ajustarFormulario(); passo(3);
-  } catch(e) { erro(e.message); }
+    form.reset(); ajustarFormulario(); passo(3);
+  } catch(e) { erro(e.message); } finally { confirmar.disabled=false; }
 };
 $('copiar').onclick=async () => {
   if (!comprovante) return;
@@ -307,7 +348,7 @@ $('copiar').onclick=async () => {
     window.prompt('Selecione e copie o protocolo:',comprovante.code);
   }
 };
-$('nova').onclick=()=>{ horario=null; comprovante=null; montarCalendario(); atualizarOpcoes(); passo(1); };
+$('nova').onclick=()=>{ horario=null; comprovante=null; montarCalendario(); atualizarOpcoes(); passo(1); carregar(); };
 $('imprimir').onclick=()=>{
   if(!comprovante) return;
   $('impressao').replaceChildren(node('h1','Jardim Zoobotânico de Tauá · Comprovante'),recibo(comprovante));
@@ -348,3 +389,12 @@ window.addEventListener('storage',e=>{
   if(e.key===AgendaLocal.chave&&etapa===1&&!$('area-publica').hidden) { montarCalendario(); atualizarOpcoes(); }
 });
 atualizarArea();
+
+if(online){
+  carregar(true);
+  const sincronizar=()=>{if(!document.hidden&&etapa===1)carregar();};
+  window.addEventListener('focus',sincronizar);
+  setInterval(sincronizar,45000);
+}else{
+  document.querySelector('#reserva .demo').textContent='Agenda local. As reservas ficam somente neste navegador.';
+}

@@ -277,3 +277,37 @@ button,a { -webkit-tap-highlight-color: transparent; }
   .sidebar nav button { font-size:.78rem; }
   .dialog-body,.dialog-head { padding-inline:13px; }
 }
+
+@media screen {
+:root{background:#f5f6ef;--accent:#116447;--accent-dark:#103f35;--sidebar:#0b3b32;--border:#dce5db}
+.sidebar{background:var(--sidebar)}.sidebar nav button{border-radius:13px;min-height:46px}.sidebar nav button[aria-current]{background:#dbed9a;color:#103f35}
+.page-head h1,.login-message h1,.login-inner h2{font:normal clamp(2rem,3.5vw,3.3rem)/1.08 Georgia,serif;letter-spacing:-.045em}
+.panel,.metric,dialog{border-radius:19px;box-shadow:0 10px 25px #123c3006}.metric-icon,.slot,.primary,.secondary,.danger,input,select,textarea{border-radius:12px}
+.primary,.secondary,.danger,input,select{min-height:44px}
+.login-art{background:#0b3b32;gap:6vh;padding:6% 9% 0;justify-content:flex-start}.login-message{z-index:1}.login-message h1{color:#e0f598}.login-art .land{height:auto;width:115%;margin:auto -7.5% 0;display:block;max-height:56vh}.login-entry{background:#f6f6ef}.login-inner{max-width:420px;width:100%}.login-inner input{min-height:52px;font-size:1rem}.login-inner button{min-height:50px}
+@media(max-width:780px){
+.login{display:block}.login-art{padding:20px;min-height:175px;gap:30px}.login-art .land{position:absolute;right:-4%;bottom:0;width:48%;margin:0}.login-message h1{max-width:52%;font-size:2.15rem}.login-message p{display:none}.login-entry{padding:27px 21px}
+.sidebar{padding:12px 14px;grid-template-columns:1fr auto auto;align-items:center}.sidebar .brand{font-size:.95rem}.sidebar .brand small{font-size:.56rem}.sidebar .public-link{grid-column:2;font-size:.78rem}.account{grid-column:3}.sidebar nav{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));gap:2px;background:#0b3b32;box-shadow:0 -3px 20px #05251c20}
+.sidebar nav button{flex-direction:column;justify-content:center;min-width:0;gap:5px;font-size:clamp(.63rem,2.65vw,.8rem);padding:7px 1px;min-height:55px}.sidebar nav svg{width:20px;height:20px}
+.app{padding-bottom:calc(85px + env(safe-area-inset-bottom))}.toast{bottom:96px}main{min-width:0}.metric{padding:12px}.page-head h1{font-size:2rem}.page-head{flex-wrap:wrap;gap:12px}.toolbar{gap:14px}.segment{max-width:100%}dialog{max-height:90dvh}.dialog-body{overscroll-behavior:contain}
+}
+@media(max-width:460px){.sidebar .public-link{font-size:0;gap:0;padding:10px}.sidebar .public-link svg{width:21px;height:21px}.login-art .land{width:58%;right:-8%}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.date-tools{flex-wrap:wrap}.date-tools h2{white-space:normal}.login-message h1{font-size:1.9rem}}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ @keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ @keyframes floatBird{50%{transform:translateY(-3px) rotate(-1.4deg)}}
+ .bird{transform-origin:390px 300px;animation:floatBird 5s ease-in-out infinite}
+ .intro>div:first-child,.login-inner,.login-art .land,[id^=passo-]:not([hidden]),.page-head,dialog[open]{animation:arrive .44s ease-out}
+ button,.book,.slot{transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+ button:active,.book:active{transform:scale(.97)}
+ @media(hover:hover){.book:hover,.primary:enabled:hover,.slot:enabled:hover{transform:translateY(-2px);box-shadow:0 7px 17px #12382a18}}
+ @supports(animation-timeline:view()){
+ .intro{view-timeline-name:--jardim}
+ @keyframes sun{to{transform:translateY(70px)}}
+ @keyframes leaves{to{transform:translateY(-35px)}}
+ .horizon,.canopy{animation:sun linear both;animation-timeline:--jardim;animation-range:exit 0% exit 100%}
+ .canopy{animation-name:leaves}
+ .guia>div{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+ }
+}

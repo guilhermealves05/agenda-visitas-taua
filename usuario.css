@@ -32,3 +32,56 @@ label{display:grid;gap:4px;font-size:.87rem;font-weight:660;min-width:0;margin:0
 @media(max-width:670px){.shell{width:calc(100% - 22px)}.layout{grid-template-columns:1fr}.intro{margin-top:14px;padding:17px;min-height:150px}.intro-art{opacity:.46}.intro p{max-width:310px}.flow{padding:13px}.guia{padding:13px}.top-inner{min-height:65px}input,select,textarea{font-size:16px}}
 @media(max-width:365px){.top .secondary{font-size:.74rem;padding-inline:6px;gap:3px}.brand{gap:5px}.brand small{font-size:.53rem}.steps{gap:5px}.steps li{font-size:.72rem}.actions .secondary,.actions .primary{font-size:.78rem}.slots{gap:4px}.slot{padding-inline:5px}}
 @media print{body>*:not(#impressao){display:none!important}#impressao{display:block;color:#172d2a}#impressao h1{font-size:21px;margin-bottom:11px}body{background:#fff}}
+
+/* Jardim: paisagem e agenda */
+@media screen {
+:root{--dark:#103f35;--accent:#116447;--ink:#143e33;--border:#dce5db;background:#f6f6ef;color:var(--ink);scroll-padding-top:82px}
+.shell{width:min(1160px,92%)}
+.top{position:sticky;top:0;z-index:9;background:#f6f6eff0;backdrop-filter:blur(16px);border-bottom:1px solid #13392812}
+.top-inner{min-height:76px}.brand,.brand small,.top .secondary{color:var(--dark)}.brand small{letter-spacing:.09em}.brand-mark{background:white;border-radius:14px}.top .secondary{background:transparent;border:1px solid #acc1af;border-radius:30px;padding-inline:19px}
+.intro{margin:18px 0 24px;min-height:clamp(355px,34vw,430px);padding:4.6%;background:radial-gradient(ellipse at 77% 95%,#307859,transparent 62%),#0b3b32;border-radius:32px;overflow:hidden}
+.intro:before{background:repeating-radial-gradient(ellipse at 90% 75%,transparent 0 34px,#ebf7bf0b 35px 36px);mask-image:none}
+.intro>div:first-child{width:50%}.intro h1{font:normal clamp(3.6rem,6.3vw,5.9rem)/.93 Georgia,serif;letter-spacing:-.06em;margin:17px 0;color:#fffdf2}
+.intro em{display:block;color:#dbed9a}.eyebrow{color:#e4f2cc;font-size:.72rem;letter-spacing:.16em}.intro p{font-size:1.04rem;line-height:1.45;max-width:370px;color:#ebf4eb}
+.land{position:absolute;right:-1%;width:59%;bottom:-1px;pointer-events:none}
+.book{display:inline-flex;align-items:center;gap:20px;padding:14px 23px;background:#e0f598;color:#153f31;font-weight:700;border-radius:40px;margin-top:22px;text-decoration:none}.book svg{transform:rotate(90deg)}
+.layout{display:block}.flow{padding:clamp(18px,3vw,40px);border-radius:26px;box-shadow:0 12px 36px #123c3008}
+.steps{justify-content:space-around;margin-bottom:25px;padding-bottom:22px;flex-wrap:nowrap}.steps li{font-size:.94rem}.steps li b{width:31px;height:31px}
+#passo-1{display:grid;grid-template-columns:1.25fr 1fr;column-gap:5%;align-items:start}
+#passo-1>:not(.times){grid-column:1}.times{grid-column:2;grid-row:1/6;padding:22px;background:#f3f6ef;border-radius:20px}
+.slots-title{display:block;margin:0 0 17px}.slots-title h3,.section-head h2,.guia h2{font:normal 1.65rem Georgia,serif;letter-spacing:-.03em}.slots-title span,.section-head p{font-size:.89rem}
+.slots{grid-template-columns:1fr;gap:9px}.slot{min-height:56px;padding:10px 14px;border-radius:13px;background:white;gap:12px}.slot span{flex:1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}.slot strong{font-size:.95rem}.slot small{font-size:.81rem}
+.day{min-height:47px;border-radius:14px;border-color:transparent;font-size:.97rem}.day:disabled{background:transparent;color:#909b93}.day.outside{visibility:hidden}.day[aria-pressed=true]:enabled,.slot[aria-pressed=true]{color:white;background:var(--dark);border-color:var(--dark)}.day[aria-pressed=true] i:not(.sem-vaga){background:#d6f591}.slot[aria-pressed=true] small{color:#e1efbc}
+.times .actions{border:0}.times .primary{width:100%}.primary,.secondary,.square,input,textarea,select{border-radius:13px;min-height:46px}.primary{padding-inline:22px}.square{width:46px}
+.guia{margin:24px auto;padding:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;background:transparent;border:0;box-shadow:none}.guia>.tile{display:none}.guia h2,.guia .demo{grid-column:1/-1}.guia>div{padding:18px 0;gap:10px}.guia strong{font-size:1rem}.guia p,.demo{font-size:.91rem;line-height:1.55}.demo{margin-bottom:14px;color:var(--muted)}
+#passo-2,#passo-3{max-width:740px;margin:auto}label{margin-bottom:16px;gap:7px}input,select,textarea{font-size:1rem}
+#aviso{padding:10px;background:#fff1d1;border-radius:10px}
+@media(max-width:850px){
+.intro{min-height:345px}.intro p{font-size:.94rem}.intro h1{font-size:3.4rem}.land{width:62%;right:-7%}
+#passo-1{display:block}.times{margin-top:18px;padding:16px}.slots{grid-template-columns:1fr 1fr}.slot span{display:block}.guia{display:block;padding:10px}.steps li{font-size:.83rem}
+}
+@media(max-width:600px){
+.shell{width:calc(100% - 24px)}.top-inner{min-height:65px}.brand{gap:6px}.brand strong{font-size:.98rem}.brand small{font-size:.53rem;letter-spacing:0}.brand-mark{width:33px;height:33px}.top .secondary{padding:8px 11px;font-size:.76rem;min-height:42px}.top .secondary svg{display:none}
+.intro{margin:10px 0 14px;border-radius:23px;padding:26px 22px clamp(155px,49vw,245px);min-height:0}.intro>div:first-child{width:100%}.intro h1{font-size:clamp(2.8rem,12vw,4rem);margin:12px 0}.intro p{max-width:310px;font-size:.94rem}.eyebrow{font-size:.61rem}.land{width:94%;right:-11%;bottom:-4%}.book{margin-top:14px;padding:12px 16px;gap:9px;font-size:.91rem}
+.flow{padding:16px 12px;border-radius:21px}.steps{gap:2px;margin-bottom:18px;padding-bottom:14px}.steps li{flex-direction:column;font-size:clamp(.65rem,2.8vw,.83rem);gap:5px}.steps li b{width:28px;height:28px}.calendar{gap:2px}.day{min-height:44px;padding:0;font-size:.89rem;border-radius:11px}.section-head h2,.slots-title h3{font-size:1.35rem}.section-head p{font-size:.79rem}.times{padding:12px;margin-inline:-4px}.slot{padding:11px 7px;justify-content:center;text-align:center}.slot svg{display:none}.slot strong{font-size:.86rem}.slot small{font-size:.74rem}.actions>*{width:100%}.actions.between{flex-direction:column-reverse}.pair{grid-template-columns:1fr}.footer .shell{flex-direction:column;gap:6px}.receipt dd{overflow-wrap:anywhere}
+}
+@media(max-width:370px){.brand small{display:none}.slot strong{font-size:.77rem}.top .secondary{padding-inline:9px}}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ @keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ @keyframes floatBird{50%{transform:translateY(-3px) rotate(-1.4deg)}}
+ .bird{transform-origin:390px 300px;animation:floatBird 5s ease-in-out infinite}
+ .intro>div:first-child,.login-inner,.login-art .land,[id^=passo-]:not([hidden]),.page-head,dialog[open]{animation:arrive .44s ease-out}
+ button,.book,.slot{transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+ button:active,.book:active{transform:scale(.97)}
+ @media(hover:hover){.book:hover,.primary:enabled:hover,.slot:enabled:hover{transform:translateY(-2px);box-shadow:0 7px 17px #12382a18}}
+ @supports(animation-timeline:view()){
+ .intro{view-timeline-name:--jardim}
+ @keyframes sun{to{transform:translateY(70px)}}
+ @keyframes leaves{to{transform:translateY(-35px)}}
+ .horizon,.canopy{animation:sun linear both;animation-timeline:--jardim;animation-range:exit 0% exit 100%}
+ .canopy{animation-name:leaves}
+ .guia>div{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+ }
+}
