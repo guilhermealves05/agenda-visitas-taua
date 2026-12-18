@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Área da equipe · Agenda Visitas</title>
+  <link rel="stylesheet" href="profissional.css">
+  <script src="profissional.js" defer></script>
+</head>
+<body>
+  <section id="login" class="login" hidden>
+    <div class="login-art">
+      <div class="brand"><span class="brand-mark" data-icon="brand"></span><span>Agenda Visitas<small>JARDIM ZOOBOTÂNICO · TAUÁ</small></span></div>
+      <div class="login-message"><h1>Agenda da equipe.</h1><p>Organize as visitas, acompanhe os grupos e ajuste os horários do Jardim Zoobotânico de Tauá.</p></div>
+      <div class="illustration" aria-hidden="true">
+        <div class="art-calendar"><div class="art-header"><span></span><span></span></div><div class="art-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="art-check" data-icon="check"></div>
+      </div>
+    </div>
+    <div class="login-entry">
+      <div class="login-inner">
+        <h2>Acesso do funcionário</h2>
+        <p class="muted">Entre para consultar e gerenciar as visitas.</p><p class="demo-caption">Projeto acadêmico · dados neste navegador</p>
+        <form id="login-form" class="form-stack">
+          <label>Usuário<input name="username" maxlength="80" autocomplete="username" required></label>
+          <label>Senha<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+          <p class="form-error" id="login-error" role="alert" hidden></p>
+          <button class="primary" type="submit">Entrar na agenda</button>
+          <button id="demo-enter" class="secondary" type="button" hidden>Entrar com conta de demonstração</button>
+        </form><a href="index.html" class="return-link" data-publico>Voltar à área do visitante</a>
+      </div>
+    </div>
+  </section>
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" data-icon="brand"></span><span>Agenda Visitas<small>JARDIM ZOOBOTÂNICO · TAUÁ</small></span></div>
+      <nav aria-label="Menu principal" id="nav">
+        <button data-view="agenda"><span data-icon="calendar"></span>Agenda</button>
+        <button data-view="visits"><span data-icon="list"></span>Agendamentos</button>
+        <button data-view="groups"><span data-icon="users"></span>Grupos</button>
+        <button data-view="settings"><span data-icon="clock"></span>Horários</button>
+        <button data-view="report"><span data-icon="chart"></span>Relatório</button>
+      </nav>
+      <a href="index.html" class="public-link" data-publico><span data-icon="external"></span>Área do visitante</a>
+      <div class="account">
+        <div class="avatar" id="avatar"></div>
+        <div class="account-text"><strong id="account-name"></strong><small>Funcionário</small></div>
+        <button id="logout" class="icon-button" aria-label="Sair da conta" title="Sair da conta" data-icon="logout"></button>
+      </div>
+    </aside>
+    <main id="content" tabindex="-1"></main>
+  </div>
+  <p id="loading" class="loading" role="status">Carregando a agenda…</p>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="print-area"></div>
+</body>
+</html>
