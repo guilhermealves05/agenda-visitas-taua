@@ -3,8 +3,6 @@
 Guilherme Alves dos Santos e Paulo Cosmo da Silva Clarentino  
 Análise e Projeto de Sistemas · IFCE Campus Tauá
 
-[Abrir a agenda](https://agenda-visitas-taua-ifce.ga557956.chatgpt.site)
-
 O projeto surgiu a partir do controle de visitas em uma planilha. A ideia é permitir que o visitante consulte a disponibilidade e que a equipe acompanhe as reservas em um só lugar.
 
 A identidade visual é uma adaptação acadêmica inspirada no [perfil do Jardim](https://www.instagram.com/jardimzoobotanico.taua/).
@@ -17,16 +15,20 @@ Na área da equipe, é possível consultar a agenda, remarcar ou cancelar visita
 
 Esta é uma agenda acadêmica. Use dados fictícios. As reservas não são ingressos oficiais do jardim.
 
-## Duas formas de executar
+## Publicar no Netlify
 
-- Online: use o link acima. Os aparelhos consultam o mesmo banco de dados. A equipe entra com a conta fornecida pela dupla.
-- Local: baixe o projeto, extraia os arquivos e abra index.html. No primeiro acesso da equipe, defina um usuário e uma senha locais. Essa cópia usa o armazenamento do navegador e não envia registros para a agenda online.
+1. Use este projeto na raiz de um repositório no GitHub, incluindo netlify.toml e package.json.
+2. No Netlify, selecione Add new project → Import an existing project → GitHub. Escolha o repositório.
+3. Deixe a pasta base em branco. O arquivo netlify.toml já define o comando node montar.mjs, a pasta public e as funções em netlify/functions.
+4. Em Environment variables, crie SENHA_EQUIPE com uma senha forte e exclusiva. Inclua o escopo Functions se houver seleção de escopos. Não coloque a senha no GitHub.
+5. Publique o projeto. Na Área da equipe, use funcionario e a senha definida. Se alterar a variável depois, faça outro deploy.
+6. Teste o mesmo endereço em dois aparelhos. A primeira reserva cria os dados no Netlify Blobs. Cada projeto no Netlify tem sua própria agenda.
 
-## Organização
+Não use o envio manual de arquivos estáticos: é o processo de build que ativa a agenda compartilhada e disponibiliza a API.
 
-A interface usa HTML, CSS e JavaScript puro. A área do visitante está em index.html, usuario.css e usuario.js. O painel usa profissional.html, profissional.css e profissional.js.
+## Versão local
 
-A versão online usa servidor.js com um Worker e um banco D1. Para gerar o módulo de publicação, execute `node montar.mjs` na pasta do projeto com Node 22 ou superior. A saída é dist/server/index.js. Configure o banco com o nome DB e o segredo EQUIPE_HASH com o SHA-256 hexadecimal de uma senha aleatória forte para o usuário funcionario. O servidor cria as tabelas no primeiro acesso. A hospedagem estática sozinha executa apenas o modo local.
+Para abrir a cópia independente no computador, use index.html da raiz. Os dados ficam no navegador, separados do site publicado. O primeiro acesso da equipe define uma senha local.
 
 ## Roteiro de verificação
 
