@@ -78,17 +78,26 @@ const AgendaLocal = (() => {
     return g;
   }
   function passado(day,start) { const {today,clock}=agora(); return day<today||(day===today&&start<=clock); }
+  // Saldo calculado a partir das reservas; cancelar ou mover não exige atualizar contadores.
+  function restantes(d,day,slot,ignore){
+    const usadas=d.visits.reduce((total,v)=>total+(
+      v.id!==ignore && v.day===day && v.status!=='cancelada' && cruza(v,slot) ? v.expected : 0),0);
+    return Math.max(0,slot.capacity-usadas);
+  }
+  function vagas(n){return n===1?'1 vaga':n+' vagas';}
   function conflito(d,day,slot,ignore) { return d.visits.some(v=>v.id!==ignore&&v.day===day&&v.status!=='cancelada'&&cruza(v,slot)); }
   function bloqueado(d,day,slot) { return d.blocks.some(b=>b.day===day&&cruza(b,slot)); }
   function livres(d,day) {
-    return d.slots.filter(s=>s.weekday===diaSemana(day)&&!passado(day,s.start)&&!bloqueado(d,day,s)&&!conflito(d,day,s))
-      .sort((a,b)=>a.start.localeCompare(b.start)).map(({id,start,end,capacity})=>({id,start,end,capacity}));
+    return d.slots.filter(s=>s.weekday===diaSemana(day)&&!passado(day,s.start)&&!bloqueado(d,day,s))
+      .sort((a,b)=>a.start.localeCompare(b.start)).map(s=>({id:s.id,start:s.start,end:s.end,capacity:s.capacity,remaining:restantes(d,day,s)}));
   }
   function escolher(d,b,qtd,ignorar) {
     const day=data(b), s=existe(d.slots,numero(b,'slot_id','O horário'));
-    if (diaSemana(day)!==s.weekday||passado(day,s.start)||bloqueado(d,day,s)||conflito(d,day,s,ignorar))
+    if (diaSemana(day)!==s.weekday||passado(day,s.start)||bloqueado(d,day,s))
       falha('Este horário não está mais disponível. Consulte outra vaga.');
-    if (qtd>s.capacity) falha('O horário recebe até '+s.capacity+' pessoas.');
+    const saldo=restantes(d,day,s,ignorar);
+    if (!saldo) falha('Horário esgotado. Escolha outro horário.');
+    if (qtd>saldo) falha('Não há vagas suficientes. Disponibilidade atual: '+vagas(saldo)+'.');
     return {day,start:s.start,end:s.end,slot_id:s.id,capacity:s.capacity};
   }
   function protocolo() {
@@ -113,7 +122,13 @@ const AgendaLocal = (() => {
       const ativas=d.visits.filter(v=>v.slot_id===atual?.id&&v.status==='agendada');
       if (d.slots.some(s=>s.id!==atual?.id&&s.weekday===horario.weekday&&cruza(s,horario)))
         falha('Já existe um horário sobreposto nesse dia da semana.');
-      if (ativas.some(v=>v.expected>horario.capacity||atual.weekday!==horario.weekday||atual.start!==horario.start||atual.end!==horario.end))
+      const porData=new Map();
+      for(const v of ativas){
+        const total=(porData.get(v.day)||0)+v.expected;
+        if(total>horario.capacity) falha('Total já reservado em '+v.day.split('-').reverse().join('/')+': '+vagas(total)+'.');
+        porData.set(v.day,total);
+      }
+      if (ativas.some(v=>atual.weekday!==horario.weekday||atual.start!==horario.start||atual.end!==horario.end))
         falha('Existem reservas nesse horário. Ajuste essas visitas antes de alterar a grade.');
       if (atual) {
         Object.assign(atual,horario);
@@ -151,7 +166,7 @@ const AgendaLocal = (() => {
         ...horario,expected,notes,status:'agendada',actual:null,reason:null,origin:acao==='reservar'?'publico':'equipe',moves:[]};
       d.visits.push(visita);
       const {code,group_name,contact,day,start,end}=visita;
-      retorno={code,group_name,contact,day,start,end,expected,visit_type};
+      retorno={code,group_name,contact,day,start,end,expected,visit_type,remaining:restantes(d,day,visita)};
     } else {
       const v=existe(d.visits,b.id);
       if (v.status!=='agendada') falha('Somente visitas agendadas podem ser modificadas.');
@@ -175,7 +190,7 @@ const AgendaLocal = (() => {
     salvar(d);
     return retorno;
   }
-  return {chave,agora,executar,tipos,tipoVisita,nomeVisita,minimo};
+  return {chave,agora,executar,tipos,tipoVisita,nomeVisita,minimo,restantes,vagas};
 })();
 
 
@@ -349,10 +364,10 @@ function stateForDay(day) {
   const slots = model.slots.filter(row => row.weekday === weekday(day));
   const entries = slots.map(slot => {
     const block = blocks.find(row => overlaps(row, slot));
-    const busy = visits.some(row => overlaps(row, slot));
+    const remaining = AgendaLocal.restantes(model,day,slot);
     const past = day < model.today || (day === model.today && slot.start <= model.clock);
-    return {...slot, kind: busy ? 'occupied' : block ? 'blocked' : past ? 'past' : 'free', reason: block?.reason};
-  }).filter(entry => entry.kind !== 'occupied');
+    return {...slot, remaining, kind: block ? 'blocked' : past ? 'past' : remaining ? 'free' : 'full', reason: block?.reason};
+  }).filter(entry => entry.kind !== 'past' || !visits.some(v=>overlaps(v,entry)));
   entries.push(...visits.map(visit => ({...visit, kind: 'busy'})));
   entries.push(...blocks.filter(block => !slots.some(slot => overlaps(slot, block)))
     .map(block => ({...block, kind: 'blocked'})));
@@ -362,11 +377,12 @@ function stateForDay(day) {
 function slotCard(entry, day) {
   const time = timeLabel(entry);
   if (entry.kind === 'busy') {
-    return action('visit-details', `<strong>${time}</strong><span>${esc(AgendaLocal.nomeVisita(entry))}</span><small>${statuses[entry.status]}</small>`,
+    return action('visit-details', `<strong>${time}</strong><span>${esc(AgendaLocal.nomeVisita(entry))}</span><small>${AgendaLocal.vagas(entry.expected)} · ${statuses[entry.status]}</small>`,
       {style: 'slot busy', id: entry.id});
   }
+  if(entry.kind==='full')return `<div class="slot blocked"><strong>${time}</strong><span>Esgotado</span><small>0 de ${entry.capacity} vagas</small></div>`;
   if (entry.kind === 'free') {
-    return action('new-visit', `<strong>${time}</strong><span>Disponível</span><small>Até ${entry.capacity} pessoas</small>`,
+    return action('new-visit', `<strong>${time}</strong><span>${AgendaLocal.vagas(entry.remaining)} de ${entry.capacity}</span><small>${entry.remaining<=5?"Últimas vagas":"Disponível"}</small>`,
       {style: 'slot free', day, slot: entry.id});
   }
   return `<div class="slot ${entry.kind}"><strong>${time}</strong><span>${entry.kind === 'blocked' ? 'Bloqueado' : 'Horário passado'}</span>
@@ -382,8 +398,8 @@ function dayColumn(day) {
 
 function monthCell(day, month) {
   const entries = stateForDay(day);
-  const stats = [['free', 'livres'], ['busy', 'ocupados'], ['blocked', 'bloqueados']]
-    .map(([kind, label]) => ({kind, label, count: entries.filter(item => item.kind === kind).length}))
+  const stats = [['free', 'vagas'], ['busy', 'reservas'], ['blocked', 'bloqueados']]
+    .map(([kind, label]) => ({kind, label, count: kind==="free"?entries.reduce((n,e)=>n+(e.kind==="free"?e.remaining:0),0):entries.filter(item => item.kind === kind).length}))
     .filter(item => item.count);
   const detail = stats.map(item => `${item.count} ${item.label}`).join(', ');
   return `<button type="button" class="month-day ${day.slice(0,7) !== month ? 'outside' : ''} ${day === model.today ? 'is-today' : ''}"
@@ -417,7 +433,7 @@ function agenda() {
   const todayEntries = stateForDay(model.today);
   const todayCount = kind => todayEntries.filter(row => row.kind === kind).length;
   const overview = model.visits.length ? `<div class="metrics">${metric('calendar', todayCount('busy'), 'Visitas de hoje')}
-      ${metric('check', todayCount('free'), 'Horários livres hoje')}${metric('lock', todayCount('blocked'), 'Horários bloqueados hoje')}</div>` :
+      ${metric('check', todayEntries.reduce((n,e)=>n+(e.kind==='free'?e.remaining:0),0), 'Vagas livres hoje')}${metric('lock', todayCount('blocked'), 'Horários bloqueados hoje')}</div>` :
     `<aside class="first-visit"><span class="metric-icon">${icon('calendar')}</span><div>
       <strong>Nenhuma visita agendada</strong><p>Clique em um horário disponível ou em <b>Agendar visita</b> para começar.</p>
     </div></aside>`;
@@ -429,7 +445,7 @@ function agenda() {
         ${iconAction('next', 'right', 'Próximo período')}${action('today', 'Hoje')}<h2>${capitalize(title)}</h2></div>
       <div class="segment" aria-label="Exibição da agenda">${Object.entries({day: 'Dia', week: 'Semana', month: 'Mês'}).map(([key, label]) =>
         `<button type="button" data-action="scale" data-scale="${key}" aria-pressed="${key === scale}">${label}</button>`).join('')}</div></div>
-      <div class="legend"><span><i class="dot free"></i>Disponível</span><span><i class="dot busy"></i>Ocupado</span>
+      <div class="legend"><span><i class="dot free"></i>Disponível</span><span><i class="dot busy"></i>Reserva</span>
       <span><i class="dot blocked"></i>Bloqueado</span><span><i class="dot past"></i>Horário passado</span></div>
       <div class="calendar-scroll"><div class="calendar ${scale}">${grid}</div></div>
     </section>`;
@@ -601,12 +617,13 @@ function blockForm() {
 }
 
 function scheduleOptions(day, expected, ignore) {
-  return model.slots.filter(slot => {
-    return day >= model.today && slot.weekday === weekday(day) &&
-      (day !== model.today || slot.start > model.clock) && slot.capacity >= expected &&
-      !model.blocks.some(row => row.day === day && overlaps(slot, row)) &&
-      !model.visits.some(row => row.id !== ignore && row.day === day && row.status !== 'cancelada' && overlaps(slot, row));
-  });
+  const original=model.visits.find(v=>v.id===ignore);
+  return model.slots.filter(slot=>day>=model.today && slot.weekday===weekday(day) &&
+    (day!==model.today || slot.start>model.clock) &&
+    !(original?.day===day && original.slot_id===slot.id) &&
+    !model.blocks.some(row=>row.day===day && overlaps(slot,row)))
+    .map(slot=>({...slot,remaining:AgendaLocal.restantes(model,day,slot,ignore)}))
+    .filter(slot=>slot.remaining>=expected && slot.remaining>0);
 }
 
 function updateBooking(form, preferred) {
@@ -619,7 +636,7 @@ function updateBooking(form, preferred) {
   const chosen = slots.some(slot => slot.id === focusedValue) ? focusedValue : slots.length === 1 ? slots[0].id : null;
   select.innerHTML = `<option value="">${slots.length ? 'Escolha um horário' : 'Sem horários disponíveis'}</option>` +
     slots.map(slot => `<option value="${slot.id}" ${slot.id === chosen ? 'selected' : ''}>
-      ${timeLabel(slot)} · até ${slot.capacity} pessoas</option>`).join('');
+      ${timeLabel(slot)} · ${AgendaLocal.vagas(slot.remaining)} de ${slot.capacity}</option>`).join('');
   select.disabled = !slots.length;
   $('[type="submit"]', form).disabled = !slots.length;
   $('.availability', form).hidden = Boolean(slots.length);
@@ -897,6 +914,16 @@ window.addEventListener('storage', event => {
   if (event.key === AgendaLocal.chave && autenticado && !$('#dialog').open) update().catch(error => notify(error.message,true));
 });
 orientar();
+if(online)setInterval(()=>{
+  if(autenticado&&view==='agenda'&&!document.hidden&&!$('#dialog').open){
+    const anterior=model;
+    request('state').then(next=>{
+      if(model===anterior&&view==='agenda'&&!$('#dialog').open&&JSON.stringify(next)!==JSON.stringify(model)){
+        model=next;render();
+      }
+    }).catch(err=>{if(err.status===401)showLogin();});
+  }
+},20000);
 window.addEventListener('focus',()=>{
   if(online&&autenticado&&!$('#dialog').open&&!document.querySelector('#content input:focus'))
     update().catch(err=>err.status===401?showLogin():notify(err.message,true));

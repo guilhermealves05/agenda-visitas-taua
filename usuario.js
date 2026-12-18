@@ -70,17 +70,26 @@ const AgendaLocal = (() => {
     return g;
   }
   function passado(day,start) { const {today,clock}=agora(); return day<today||(day===today&&start<=clock); }
+  // Saldo calculado a partir das reservas; cancelar ou mover não exige atualizar contadores.
+  function restantes(d,day,slot,ignore){
+    const usadas=d.visits.reduce((total,v)=>total+(
+      v.id!==ignore && v.day===day && v.status!=='cancelada' && cruza(v,slot) ? v.expected : 0),0);
+    return Math.max(0,slot.capacity-usadas);
+  }
+  function vagas(n){return n===1?'1 vaga':n+' vagas';}
   function conflito(d,day,slot,ignore) { return d.visits.some(v=>v.id!==ignore&&v.day===day&&v.status!=='cancelada'&&cruza(v,slot)); }
   function bloqueado(d,day,slot) { return d.blocks.some(b=>b.day===day&&cruza(b,slot)); }
   function livres(d,day) {
-    return d.slots.filter(s=>s.weekday===diaSemana(day)&&!passado(day,s.start)&&!bloqueado(d,day,s)&&!conflito(d,day,s))
-      .sort((a,b)=>a.start.localeCompare(b.start)).map(({id,start,end,capacity})=>({id,start,end,capacity}));
+    return d.slots.filter(s=>s.weekday===diaSemana(day)&&!passado(day,s.start)&&!bloqueado(d,day,s))
+      .sort((a,b)=>a.start.localeCompare(b.start)).map(s=>({id:s.id,start:s.start,end:s.end,capacity:s.capacity,remaining:restantes(d,day,s)}));
   }
   function escolher(d,b,qtd,ignorar) {
     const day=data(b), s=existe(d.slots,numero(b,'slot_id','O horário'));
-    if (diaSemana(day)!==s.weekday||passado(day,s.start)||bloqueado(d,day,s)||conflito(d,day,s,ignorar))
+    if (diaSemana(day)!==s.weekday||passado(day,s.start)||bloqueado(d,day,s))
       falha('Este horário não está mais disponível. Consulte outra vaga.');
-    if (qtd>s.capacity) falha('O horário recebe até '+s.capacity+' pessoas.');
+    const saldo=restantes(d,day,s,ignorar);
+    if (!saldo) falha('Horário esgotado. Escolha outro horário.');
+    if (qtd>saldo) falha('Não há vagas suficientes. Disponibilidade atual: '+vagas(saldo)+'.');
     return {day,start:s.start,end:s.end,slot_id:s.id,capacity:s.capacity};
   }
   function protocolo() {
@@ -105,7 +114,13 @@ const AgendaLocal = (() => {
       const ativas=d.visits.filter(v=>v.slot_id===atual?.id&&v.status==='agendada');
       if (d.slots.some(s=>s.id!==atual?.id&&s.weekday===horario.weekday&&cruza(s,horario)))
         falha('Já existe um horário sobreposto nesse dia da semana.');
-      if (ativas.some(v=>v.expected>horario.capacity||atual.weekday!==horario.weekday||atual.start!==horario.start||atual.end!==horario.end))
+      const porData=new Map();
+      for(const v of ativas){
+        const total=(porData.get(v.day)||0)+v.expected;
+        if(total>horario.capacity) falha('Total já reservado em '+v.day.split('-').reverse().join('/')+': '+vagas(total)+'.');
+        porData.set(v.day,total);
+      }
+      if (ativas.some(v=>atual.weekday!==horario.weekday||atual.start!==horario.start||atual.end!==horario.end))
         falha('Existem reservas nesse horário. Ajuste essas visitas antes de alterar a grade.');
       if (atual) {
         Object.assign(atual,horario);
@@ -143,7 +158,7 @@ const AgendaLocal = (() => {
         ...horario,expected,notes,status:'agendada',actual:null,reason:null,origin:acao==='reservar'?'publico':'equipe',moves:[]};
       d.visits.push(visita);
       const {code,group_name,contact,day,start,end}=visita;
-      retorno={code,group_name,contact,day,start,end,expected,visit_type};
+      retorno={code,group_name,contact,day,start,end,expected,visit_type,remaining:restantes(d,day,visita)};
     } else {
       const v=existe(d.visits,b.id);
       if (v.status!=='agendada') falha('Somente visitas agendadas podem ser modificadas.');
@@ -167,7 +182,7 @@ const AgendaLocal = (() => {
     salvar(d);
     return retorno;
   }
-  return {chave,agora,executar,tipos,tipoVisita,nomeVisita,minimo};
+  return {chave,agora,executar,tipos,tipoVisita,nomeVisita,minimo,restantes,vagas};
 })();
 
 // Interface pública. O painel fica em outro documento com seus próprios CSS e JavaScript.
@@ -201,8 +216,8 @@ async function carregar(primeiro=false){
     const datas=await enviar('mes',{mes});
     if(id!==versao)return;
     for(const [data,livres] of Object.entries(datas))disponibilidade.set(data,livres);
-    if(primeiro){
-      dia=Object.keys(datas).find(d=>datas[d].length)||dia;
+    if(primeiro&&!horario&&etapa===1){
+      dia=Object.keys(datas).find(d=>datas[d].some(h=>h.remaining>0))||dia;
       mes=dia.slice(0,7)+'-01';
     }
     aviso.hidden=true;
@@ -231,7 +246,7 @@ function botao(texto,classe,acao) {
 try {
   for(let n=0;n<14;n++) {
     const candidato=avancar(dia,n);
-    if(consulta(candidato).length) { dia=candidato; break; }
+    if(consulta(candidato).some(h=>h.remaining>0)) { dia=candidato; break; }
   }
 } catch {}
 mes=dia.slice(0,7)+'-01';
@@ -244,11 +259,15 @@ function atualizarOpcoes() {
   const lista=$('horarios');
   lista.replaceChildren(); $('data-legivel').textContent=ptDia.format(utc(dia));
   try {
-    const livres=consulta(dia), anterior=livres.find(h=>h.id===horario?.id);
+    const livres=consulta(dia), anterior=livres.find(h=>h.id===horario?.id&&h.remaining>0);
     if(!livres.length) lista.append(node('p','Não há horários livres nesta data. Escolha outro dia no calendário.','empty'));
     for(const h of livres) {
       const b=botao('','slot',()=>selecionar(h)); b.dataset.id=h.id;
-      const t=node('span'); t.append(node('strong',faixa(h)),node('small','Até '+h.capacity+' pessoas'));
+      const n=h.remaining;
+      b.disabled=!(n>0);
+      b.classList.add(!n?'lotado':n<=5?'ultimas':'disponivel');
+      const label=!n?'Esgotado':n===1?'Última vaga':(n<=5?'Últimas ':'')+AgendaLocal.vagas(n);
+      const t=node('span'); t.append(node('strong',faixa(h)),node('small',label));
       b.append(icone('clock'),t); lista.append(b);
     }
     selecionar(anterior);
@@ -265,7 +284,7 @@ function montarCalendario() {
   for(let d=inicio; d<fim||((utc(d).getUTCDay()+6)%7)!==0; d=avancar(d,1)) {
     const atual=d, outro=d<mes||d>=fim;
     let quantos=0;
-    try { if(!outro&&d>=hoje) quantos=consulta(d).length; } catch {}
+    try { if(!outro&&d>=hoje) quantos=consulta(d).filter(h=>h.remaining>0).length; } catch {}
     const b=botao('','day'+(outro?' outside':''),()=>{
       dia=atual; horario=null; montarCalendario(); atualizarOpcoes();
       cal.querySelector('[aria-pressed="true"]')?.focus();
@@ -306,8 +325,12 @@ $('anterior').onclick=()=>trocaMes(-1);
 $('seguinte').onclick=()=>trocaMes(1);
 $('continuar').onclick=()=>{
   if(!horario) return;
-  $('resumo').textContent=ptData.format(utc(dia))+' · '+faixa(horario)+' · Até '+horario.capacity+' pessoas';
-  $('reserva').elements.expected.max=horario.capacity;
+  $('resumo').textContent=ptData.format(utc(dia))+' · '+faixa(horario)+' · '+AgendaLocal.vagas(horario.remaining)+' de '+horario.capacity;
+  const campos=$('reserva').elements;
+  campos.expected.max=horario.remaining;
+  for(const opt of campos.visit_type.options)opt.disabled=AgendaLocal.minimo(opt.value)>horario.remaining;
+  if(campos.visit_type.selectedOptions[0]?.disabled)campos.visit_type.value='individual';
+  ajustarFormulario();
   erro(); passo(2);
 };
 $('voltar').onclick=()=>{ montarCalendario(); atualizarOpcoes(); passo(1); carregar(); };
@@ -333,7 +356,10 @@ $('reserva').onsubmit=async e=>{
   try {
     const pedido={...dados,day:dia,slot_id:horario.id,expected:Number(dados.expected)};
     comprovante=online?await enviar('reservar',pedido):AgendaLocal.executar('reservar',pedido);
-    if(online)disponibilidade.set(dia,consulta(dia).filter(h=>h.id!==horario.id));
+    if(online){
+      versao++;
+      disponibilidade.set(dia,consulta(dia).map(h=>h.id===pedido.slot_id?{...h,remaining:comprovante.remaining}:h));
+    }
     $('comprovante').replaceChildren(recibo(comprovante));
     form.reset(); ajustarFormulario(); passo(3);
   } catch(e) { erro(e.message); } finally { confirmar.disabled=false; }
@@ -394,7 +420,7 @@ if(online){
   carregar(true);
   const sincronizar=()=>{if(!document.hidden&&etapa===1)carregar();};
   window.addEventListener('focus',sincronizar);
-  setInterval(sincronizar,45000);
+  setInterval(sincronizar,20000);
 }else{
   document.querySelector('#reserva .demo').textContent='Agenda local. As reservas ficam somente neste navegador.';
 }

@@ -146,3 +146,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid #00855c30;border-color
 }
 @media(max-width:360px){.top .secondary svg{display:none}.top .secondary{padding-inline:9px;font-size:.74rem}.intro{padding-inline:18px}.visite{padding:22px 15px}.insta{font-size:.8rem}}
 }
+
+.slot.disponivel:not([aria-pressed=true]) small{color:#006844;font-weight:700}
+.slot.ultimas:not([aria-pressed=true]) small{color:#874000;background:#fff0cc;border-radius:8px;padding:3px 5px;font-weight:700}
+.slot.lotado:disabled{opacity:1;cursor:not-allowed;background:#fff5f5;border-color:#efcfd2;color:#76434a}
+.slot.lotado small{color:#9e152e;font-weight:700}

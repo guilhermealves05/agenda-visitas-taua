@@ -33,7 +33,7 @@ Para abrir a cópia independente no computador, use index.html da raiz. Os dados
 ## Roteiro de verificação
 
 1. Faça uma reserva individual e confira o protocolo na área da equipe.
-2. Consulte a data em outro dispositivo pelo link online. Atualize a página: o horário ocupado não deve aparecer.
+2. Consulte a data em outro dispositivo pelo link online. Atualize a página: uma reserva individual em um horário de 30 vagas deve deixar 29 vagas. Uma família de quatro reduz o saldo para 25. Ao chegar a zero, o horário aparece esgotado.
 3. Tente reservar para um grupo maior que a capacidade. O sistema deve impedir a confirmação.
 4. Remarque a visita e confira se a vaga original ficou livre. Cancele com um motivo e consulte o histórico.
 5. Saia da conta da equipe e verifique se o painel exige login novamente.
